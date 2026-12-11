@@ -21,10 +21,14 @@ function buildElectronControls(n) {
         '<div><label for="type' + n + '">L<sub>' + n + 'a</sub> character:</label>' +
         '<select id="type' + n + '" onchange="recalculate()"><option value="E">Electric</option><option value="M">Magnetic</option></select></div>' +
         '<p id="multipole-label-' + n + '" class="help-block"></p>' +
-        '<div id="alpha-panel-' + n + '"><label for="alpha' + n + '-a">α<sub>a</sub>:</label>' +
-        '<input id="alpha' + n + '-a" class="alpha-input" type="number" min="0" step="any" placeholder="Required" onchange="recalculate()">' +
+        '<div id="alpha-panel-' + n + '"><p id="alpha-help-' + n + '" class="help-block">' +
+        '<strong>User-input conversion coefficients</strong><br>' +
+        'Enter α<sub>a</sub> and α<sub>b</sub> for the pure L<sub>a</sub> and L<sub>b</sub> multipoles in the selected subshell. ' +
+        'Use subshell-specific values, not total or mixed conversion coefficients.</p>' +
+        '<label for="alpha' + n + '-a">α<sub>a</sub>:</label>' +
+        '<input id="alpha' + n + '-a" class="alpha-input" type="number" min="0" step="any" aria-describedby="alpha-help-' + n + '" placeholder="Required" onchange="recalculate()">' +
         '<label for="alpha' + n + '-b">α<sub>b</sub>:</label>' +
-        '<input id="alpha' + n + '-b" class="alpha-input" type="number" min="0" step="any" placeholder="Required" onchange="recalculate()"></div>' +
+        '<input id="alpha' + n + '-b" class="alpha-input" type="number" min="0" step="any" aria-describedby="alpha-help-' + n + '" placeholder="Required" onchange="recalculate()"></div>' +
         '<table class="particle-table"><caption>User-supplied particle parameters</caption><thead><tr><th scope="col">Rank</th>' +
         '<th scope="col" id="term-' + n + '-aa">aa</th><th scope="col" id="term-' + n + '-ab">ab</th><th scope="col" id="term-' + n + '-bb">bb</th></tr></thead><tbody>' + rows + '</tbody></table>' +
         '<p id="electron-delta-' + n + '" class="help-block"></p>' +
