@@ -1,0 +1,110 @@
+/*general*/
+div.sectionWrapper{
+    clear: both;
+    margin: 1em;
+}
+
+div.subsectionWrapper{
+    clear: both;
+}
+
+.content{
+    background-color: #FFFFFF;
+    padding: 1em;
+    margin: 1em;
+    box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1);
+    border-radius: 3px;
+    border-top: 2px solid #F39C12;
+}
+
+.hidden{
+    display: none;
+}
+
+label{
+    margin-right: 4px;
+    margin-left: 2px;
+}
+
+/* Header & Footer */
+div.branding{
+    background-color: #367FA9;
+    color: #F9F9F9;
+    padding: 1em;
+    clear: both;
+}
+
+div.header{
+    margin-bottom: 1em;
+}
+
+div.header h1{
+    margin: 0.67em 0em 0.67em 0em;
+}
+
+div.footer{
+    margin-top: 1em;
+    min-height: 10em;
+}
+
+div.footer a{
+    color: #FFFFFF;
+    text-decoration: underline;
+}
+
+/*parameters*/
+
+input[type='range'].mixer{
+    width: 40%;
+    display: inline;
+}
+
+input[type='number'].mixer{
+    width: 20%;
+    display: inline;
+}
+
+div.warning{
+    padding: 1em;
+    margin-top: 1em;
+    background-color: #F2DEDE;
+}
+
+.a2a4:invalid{
+    box-shadow: none;
+}
+
+/*references*/
+div.references{
+    display: flex;
+}
+
+/* Match the original Bootstrap layout and blue/orange palette. */
+.header p { font-size: 18px; margin-bottom: 0; }
+.result-summary { margin: 1em 0; }
+.result-summary h2 { margin-top: 0; font-size: 23px; }
+.content h3 { font-size: 19px; }
+.content select, .content input[type='number'] { max-width: 100%; }
+.content input[type='number'].mixer { width: 45%; }
+.electron-panel { margin-top: 12px; padding: 10px; background: #f7f9fa; border-left: 3px solid #367fa9; }
+.electron-panel select { margin-bottom: 8px; }
+.alpha-input { width: 30%; }
+.particle-table { width: 100%; table-layout: fixed; margin: 8px 0; }
+.particle-table th { font-size: 12px; text-align: center; overflow-wrap: anywhere; }
+.particle-table th:first-child { width: 35px; }
+.particle-table td { padding: 3px; }
+.particle-table input { width: 100%; min-width: 0; padding: 3px; }
+.particle-table input:disabled { background: #e7eaed; border: 1px solid #ccc; }
+.particle-table caption { font-size: 12px; }
+.help-block { font-size: 12px; }
+.recalculate-button { margin-top: 12px; }
+.a2a4 { width: 80%; background: #f7f9fa; border: 1px solid #ccc; padding: 3px; }
+.references img { max-width: 100%; }
+.scheme-caption { margin-top: 12px; color: #666; }
+.warning { padding: 10px; background: #fcf3df; border-left: 3px solid #f39c12; }
+.sectionWrapper::after { display: table; content: ''; clear: both; }
+@media (max-width: 991px) {
+    div.references { display: block; }
+    .content { margin: 1em 0; }
+    .references img { max-width: 220px; }
+}

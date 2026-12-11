@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Angular Correlation Calculator — Conversion Electrons</title>
+        <script type="text/javascript" src="js/dygraphs.1.1.1.min.js"></script>
+        <script src="js/jquery1-11-3.min.js"></script>
+        <link rel="stylesheet" href="css/bootstrap3-3-5.min.css">
+        <script src="js/bootstrap3-3-5.min.js"></script>
+        <script src="js/plotly-1.5.0.min.js"></script>
+
+        <script type="text/javascript" src = "js/angular_corr.js"></script>
+        <script src="js/conversion.js"></script>
+        <script src="js/conversion-ui.js"></script>
+        <link rel="stylesheet" type="text/css" href="css/custom.css"/>
+    </head>
+
+    <body>
+
+        <!--header-->
+        <div class='branding header'>
+            <h1>Angular Correlation Calculator</h1>
+            <p>Gamma rays &amp; conversion electrons</p>
+        </div>
+
+        <div class='sectionWrapper'>
+            <div id='plotCol' class='col-md-9'>
+                <div class="content result-summary">
+                    <h2 id="cascade-title">γ–γ angular correlation</h2>
+                    <p>W(θ) = 1 + a<sub>2</sub>P<sub>2</sub>(cos θ) + a<sub>4</sub>P<sub>4</sub>(cos θ)</p>
+                    <p id="calculation-status" role="status" aria-live="polite"></p>
+                    <p id="rank-warning" class="warning hidden">This cascade can have ranks above 4. This plot retains only a₂ and a₄, as in the original utility.</p>
+                    <p id="physical-warning" class="warning hidden">These inputs give negative W(θ) in the plotted expansion. Check the particle parameters, mixing convention, and any omitted higher ranks.</p>
+                    <button type="button" id="export-csv" class="btn btn-default" onclick="exportCorrelation()">Download W(θ) CSV</button>
+                </div>
+                <!-- plot -->
+                <div id="graph_div" class='plotWrap'></div>
+            </div>
+
+            <div class='col-md-3'>
+                <form class='content' autocomplete='off' onsubmit='return false'>
+                    <!-- even / odd -->
+                    <div>
+                        <h3>Angular Momentum Options</h3>
+                        <input type="radio" id="even" name="r-group" data-toggle="button" onchange="evenA();recalculate_L(1);recalculate_L(2);recalculate();" checked>
+                        <label class="button" for="even">Even mass</label>
+                        <input type="radio" id="odd" name="r-group" data-toggle="button" onchange="oddA();recalculate_L(1);recalculate_L(2);recalculate();">
+                        <label class="button" for="odd">Odd mass</label>
+                    </div>
+
+                    <hr></hr>
+
+                    <h3>Transition 1</h3>
+                    <!-- j1 -->
+                    <label for="j1" class="right inline"><b>J<sub>1</sub>:</b></label>
+                    <select id="j1" onchange="check_jvalues(); recalculate_L(1); recalculate();"></select>             
+                    <div id="l1a_value"></div>               
+                    <div id="l1b_value"></div>
+                    <label for="mix1">δ<sub>γ1</sub> = L<sub>1b</sub>/L<sub>1a</sub> mixing:</label>
+                    <input id='delta1-slider' type='range' min='-1' max='1' step='0.01' value='0' oninput='syncElements("delta1-slider", "mix1")' onchange='recalculate()' class='mixer'></input>
+                    <input id='mix1' type='number' step='any' value='0' onchange='syncElements("mix1", "delta1-slider"); recalculate();' class='mixer'></input>
+                    <div id="electron-controls-1"></div>
+
+                    <hr></hr>
+
+                    <h3>Transition 2</h3>
+                    <!-- j2 -->
+                    <label for="j2" class="right inline"><b>J<sub>2</sub>:</b></label>
+                    <select id="j2" onchange="check_jvalues(); recalculate_L(1); recalculate_L(2); recalculate();"></select>             
+                    <div id="l2a_value"></div>               
+                    <div id="l2b_value"></div>
+                    <label for="mix2">δ<sub>γ2</sub> = L<sub>2b</sub>/L<sub>2a</sub> mixing:</label>
+                    <input id='delta2-slider' type='range' min='-1' max='1' step='0.01' value='0' oninput='syncElements("delta2-slider", "mix2")' onchange='recalculate()' class='mixer'></input>
+                    <input id='mix2' type='number' step='any' value='0' onchange='syncElements("mix2", "delta2-slider"); recalculate();' class='mixer'></input>
+                    <div id="electron-controls-2"></div>
+
+                    <hr></hr>
+
+                    <!-- j3 -->
+                    <label for="j3" class="right inline"><b>J<sub>3</sub>:</b></label>
+                    <select id="j3" onchange="check_jvalues();recalculate_L(2);recalculate();"></select>
+
+                    <hr></hr>
+
+                    <!-- a2, a4 -->
+                    <div>
+                        <label for="a2" class="right inline"><b>a<sub>2</sub>:</b></label>
+                        <input class='a2a4' type="number" id="a2" step="any" readonly aria-readonly="true">
+                    </div>
+                    <div>
+                        <label for="a4" class="right inline"><b>a<sub>4</sub>:</b></label>
+                        <input class='a2a4' type="number" id="a4" step="any" readonly aria-readonly="true">
+                    </div>
+
+                    <hr></hr>
+
+                    <div>
+                        <h3>a2/a4 Plot Options</h3>
+                        <label for='minMix' class='right inline'>Min. mixing: </label>
+                        <input type='number' id='minMix' step='0.1' value='-10' onchange='updateMixLimits()'></input>
+                    </div>
+                    <div>
+                        <label for='maxMix' class='right inline'>Max. mixing: </label>
+                        <input type='number' id='maxMix' step='0.1' value='10' onchange='updateMixLimits()'></input>
+                    </div>
+                    <div>
+                        <label for='mixingSamples' class='right inline'>Mixing Samples: </label>
+                        <input type='number' id='mixingSamples' min='10' max='400' step='1' value='200' onchange='updateMixingSamples()'></input>
+                    </div>
+                    <button type="button" class="btn btn-default recalculate-button" onclick="recalculate()">Recalculate</button>
+                </form>
+
+                <p id="error1" role="alert"></p>
+            </div>
+        </div>
+
+        <div class='sectionWrapper'>
+            <div id='a2Wrap' class='col-md-6'>
+                <div id='a2Plot'></div>
+            </div>
+            <div id='a4Wrap' class='col-md-6'>
+                <div id='a4Plot'></div>
+            </div>
+        </div>
+
+        <div class='sectionWrapper'>
+            <div id='a_parametric_Wrap' class='col-md-6'>
+                <div id='aParametricPlot'></div>
+            </div>
+        </div>
+
+        <div class='sectionWrapper content references'>
+            <div class='col-md-3'>
+                <img src='images/levelScheme.png' alt='Two successive transitions from J1 through J2 to J3'>
+                <p class='scheme-caption'>Either transition may emit a γ ray or a conversion electron.</p>
+            </div>
+
+            <div class='col-md-9'>
+                <h2>Conversion-electron inputs</h2>
+                <p>Select the observed radiation independently for each transition. For electrons, enter the particle parameters b₂ and b₄ for the chosen subshell. For mixed multipoles, enter the pure-component conversion coefficients αₐ and αᵦ for that same subshell, plus the interference particle parameters. The calculator uses δₑ = δγ √(αᵦ / αₐ).</p>
+                <p>Particle parameters are supplied by you; no atomic tables or automatic estimates are included. They depend on the element, transition energy, subshell, and electric/magnetic multipolarities. Zero is a valid particle parameter. Disabled entries multiply a vanishing angular-momentum factor and are not needed.</p>
+                <p>This is the unpolarized two-transition directional correlation, normalized to a₀ = 1, retaining ranks 2 and 4. It does not include E0 conversion, penetration corrections, detector solid-angle attenuation, or intermediate-state perturbations. Mixing ratios follow the original GRIFFIN phase convention; the first-transition interference term includes (−1)<sup>Lₐ+Lᵦ</sup>.</p>
+                <h2>References</h2>
+                <h3>Physics</h3>
+                <ol>
+                    <li>Clebsch-Gordon Coefficients: <i>An Effective Algorithm for Calculation of the C.G. Coefficients</i>, Liang Zuo, et. al. J. Appl. Cryst. (1993). 26, 302-304</li>
+                    <li><i>Tables of coefficients for angular distribution of gamma rays from aligned nuclei</i>, T. Yamazaki. Nuclear Data A, 3(1):1-23, 1967.</li>
+                    <li><a href="https://www-nds.iaea.org/nsdd/GuidelinesforEvaluators_September2016.pdf#page=61">M. J. Martin, Guidelines for Evaluators (2016), Appendix 2, §2, Eq. (8)</a>: shell-specific particle parameters and electron mixing ratios.</li>
+                    <li><a href="https://doi.org/10.1103/PhysRev.85.5">Rose, Biedenharn &amp; Arfken, Internal Conversion Angular Correlations, Phys. Rev. 85, 5 (1952)</a>.</li>
+                </ol>
+
+                <h3>Software</h3>
+                <ul>
+                    <li>W(&theta;) vs cos(&theta;) plot: <a href='https://github.com/danvk/dygraphs/releases/tag/v1.1.1'>Dygraphs v1.1.1</a>, Dan Vanderkam</li>
+                    <li>a2 and a4 plots: <a href='https://plot.ly/'>Plotly.js 1.5.0</a></li>
+                    <li>Unit testing: <a href='http://qunitjs.com/'>QUnit 1.19.0</a>, The jQuery Foundation</li>
+                    <li>CSS: <a href='http://getbootstrap.com/'>Twitter Bootstrap v3.3.5</a>, Twitter</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id='footer' class='branding footer'>
+            <h3>Conversion-electron extension</h3>
+            <div class='col-md-4'>
+                <div>Based on the original utility built at TRIUMF.</div>
+                <div>Original software &copy; 2015 GRIFFIN Collaboration · MIT license</div>
+                <div>Original utility DOI: <a href="https://doi.org/10.5281/zenodo.45587">10.5281/zenodo.45587</a> (does not identify this extension)</div>
+                <a href='https://github.com/GRIFFINCollaboration/AngularCorrelationUtility'>Original Source on GitHub</a>
+            </div>
+        </div>
+
+        <script>initializeCalculator();</script>
+    </body>
+</html>
